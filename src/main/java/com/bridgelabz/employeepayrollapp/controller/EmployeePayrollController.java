@@ -18,11 +18,13 @@ public class EmployeePayrollController {
 
     @Autowired
     public EmployeePayrollController(IEmployeePayrollService employeePayrollService) {
+        // Store the values needed by the employee payroll controller.
         this.employeePayrollService = employeePayrollService;
     }
 
     @GetMapping({"", "/", "/get"})
     public ResponseEntity<ResponseDTO> getEmployeePayrollData() {
+        // Build the HTTP response from the result of this operation.
         return ResponseEntity.ok(new ResponseDTO(
                 "Get Call Successful", employeePayrollService.getEmployeePayrollData()));
     }
@@ -30,6 +32,7 @@ public class EmployeePayrollController {
     @GetMapping("/get/{empId}")
     public ResponseEntity<ResponseDTO> getEmployeePayrollDataById(
             @PathVariable("empId") int empId) {
+        // Build the HTTP response from the result of this operation.
         return ResponseEntity.ok(new ResponseDTO(
                 "Get Call for ID Successful",
                 employeePayrollService.getEmployeePayrollDataById(empId)));
@@ -38,6 +41,7 @@ public class EmployeePayrollController {
     @PostMapping("/create")
     public ResponseEntity<ResponseDTO> addEmployeePayrollData(
             @RequestBody EmployeePayrollDTO request) {
+        // Build the HTTP response from the result of this operation.
         return ResponseEntity.ok(new ResponseDTO(
                 "Created Employee Payroll Data",
                 employeePayrollService.createEmployeePayrollData(request)));
@@ -47,6 +51,7 @@ public class EmployeePayrollController {
     public ResponseEntity<ResponseDTO> updateEmployeePayrollData(
             @PathVariable("empId") int empId,
             @RequestBody EmployeePayrollDTO request) {
+        // Find the existing entry before replacing its details with the values from the request.
         return ResponseEntity.ok(new ResponseDTO(
                 "Updated Employee Payroll Data",
                 employeePayrollService.updateEmployeePayrollData(empId, request)));
@@ -54,7 +59,9 @@ public class EmployeePayrollController {
     @DeleteMapping("/delete/{empId}")
     public ResponseEntity<ResponseDTO> deleteEmployeePayrollData(
             @PathVariable("empId") int empId) {
+        // Resolve the requested employee ID before removing its record.
         employeePayrollService.deleteEmployeePayrollData(empId);
+        // Build the HTTP response from the operation's result.
         return ResponseEntity.ok(new ResponseDTO("Deleted Successfully", empId));
     }
 }

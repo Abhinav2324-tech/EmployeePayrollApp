@@ -9,6 +9,7 @@ public class EmployeePayrollDTO {
 
     @Override
     public String toString() {
+        // Format the values for display.
         return "name=" + name + ", salary=" + salary;
     }
 }

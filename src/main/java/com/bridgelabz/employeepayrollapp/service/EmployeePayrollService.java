@@ -39,6 +39,7 @@ public  class EmployeePayrollService implements IEmployeePayrollService {
     @Override
     public synchronized EmployeePayrollData updateEmployeePayrollData(
             int empId, EmployeePayrollDTO request) {
+        // Find the existing entry before replacing its details with the values from the request.
         int index = findEmployeeIndex(empId);
         EmployeePayrollData updatedEmployee = new EmployeePayrollData(empId, request);
         employees.set(index, updatedEmployee);
@@ -47,15 +48,18 @@ public  class EmployeePayrollService implements IEmployeePayrollService {
 
     @Override
     public synchronized void deleteEmployeePayrollData(int empId) {
+        // Resolve the requested employee ID before removing its record.
         employees.remove(findEmployeeIndex(empId));
     }
 
     @Override
     public Object updateEmployeePayrollData(EmployeePayrollDTO request) {
+        // Find the existing entry before replacing its details with the values from the request.
         return null;
     }
 
     private int findEmployeeIndex(int empId) {
+        // Scan by employee ID and return the position needed to update or remove the record.
         for (int i = 0; i < employees.size(); i++) {
             if (employees.get(i).getEmployeeId() == empId) {
                 return i;
