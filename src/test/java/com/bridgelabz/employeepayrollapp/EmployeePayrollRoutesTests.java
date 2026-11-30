@@ -1,3 +1,7 @@
+/*
+ * Tests employee payroll behavior by checking that the supported HTTP routes
+ * return their expected statuses and response data.
+ */
 package com.bridgelabz.employeepayrollapp;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -17,28 +21,33 @@ class EmployeePayrollRoutesTests {
 
     @Test
     void returnsStructuredListResponse() throws Exception {
+        // Check that the code returns structured list response.
         mvc.perform(get(ROOT)).andExpect(status().isOk()).andExpect(jsonPath("$.data.employeeId").value(1));
     }
 
     @Test
     void returnsTheRequestedId() throws Exception {
+        // Check that the code returns the requested ID.
         mvc.perform(get(ROOT + "/get/7")).andExpect(status().isOk()).andExpect(jsonPath("$.data.employeeId").value(7));
     }
 
     @Test
     void mapsSubmittedFieldsOnCreate() throws Exception {
+        // Exercise maps submitted fields on create and check the expected outcome.
         mvc.perform(post(ROOT + "/create").contentType("application/json").content(REQUEST))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.name").value("Mira"));
     }
 
     @Test
     void mapsTheUpdateIdentifiers() throws Exception {
+        // Exercise maps the update identifiers and check the expected outcome.
         mvc.perform(put(ROOT + "/update").contentType("application/json").content(REQUEST))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.employeeId").value(1));
     }
 
     @Test
     void returnsTheRequestedIdOnDelete() throws Exception {
+        // Check that the code returns the requested ID on delete.
         mvc.perform(delete(ROOT + "/delete/7")).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(7));
     }
 }

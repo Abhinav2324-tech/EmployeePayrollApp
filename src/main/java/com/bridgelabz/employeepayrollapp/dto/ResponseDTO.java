@@ -8,6 +8,7 @@ public class ResponseDTO {
     private final Object data;
 
     public ResponseDTO(String message, Object data) {
+        // Store the values needed by the response DTO.
         this.message = message;
         this.data = data;
     }
