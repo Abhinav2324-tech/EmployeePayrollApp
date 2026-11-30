@@ -9,6 +9,7 @@ import java.util.List;
  */
 public interface IEmployeePayrollService {
 
+    // This signature is part of the contract implemented by the application layer.
     List<EmployeePayrollData> getEmployeePayrollData();
 
     EmployeePayrollData getEmployeePayrollDataById(int empId);

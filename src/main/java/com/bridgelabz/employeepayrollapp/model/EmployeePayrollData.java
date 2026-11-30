@@ -11,12 +11,14 @@ public class EmployeePayrollData {
     private long salary;
 
     public EmployeePayrollData(int employeeId, String name, long salary) {
+        // Store the values needed by the employee payroll data.
         this.employeeId = employeeId;
         this.name = name;
         this.salary = salary;
     }
 
     public EmployeePayrollData(int employeeId, EmployeePayrollDTO employee) {
+        // Store the values needed by the employee payroll data.
         this(employeeId, employee.name, employee.salary);
     }
 
