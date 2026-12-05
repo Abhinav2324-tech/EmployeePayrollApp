@@ -4,6 +4,7 @@
 package com.bridgelabz.employeepayrollapp.exception;
 
 import com.bridgelabz.employeepayrollapp.controller.EmployeePayrollController;
+import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 import com.bridgelabz.employeepayrollapp.service.IEmployeePayrollService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -11,6 +12,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -65,5 +70,34 @@ class EmployeePayrollExceptionHandlerTest {
             .andExpect(jsonPath("$.trace").doesNotExist())
             .andExpect(jsonPath("$.exception").doesNotExist())
             .andExpect(jsonPath("$.data.rejectedValue").doesNotExist());
+    }
+
+    @Test
+    void returnsAnEmployeeNotFoundResponseOnLookup() throws Exception {
+        // The caller can identify the missing employee from the message and the structured ID.
+        when(service.getEmployeePayrollDataById(42)).thenThrow(new EmployeePayrollException(42));
+        mvc.perform(get(ROOT + "/get/42"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Employee not found with ID 42"))
+            .andExpect(jsonPath("$.data.employeeId").value(42));
+    }
+
+    @Test
+    void returnsAnEmployeeNotFoundResponseOnUpdate() throws Exception {
+        // A valid update for an absent employee returns the same 404 envelope as lookup.
+        when(service.updateEmployeePayrollData(eq(42), any(EmployeePayrollDTO.class)))
+                .thenThrow(new EmployeePayrollException(42));
+        mvc.perform(put(ROOT + "/update/42").contentType("application/json").content("{\"name\":\"Mira\"}"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.data.employeeId").value(42));
+    }
+
+    @Test
+    void returnsAnEmployeeNotFoundResponseOnDelete() throws Exception {
+        // Deleting an absent employee reports the requested ID.
+        doThrow(new EmployeePayrollException(42)).when(service).deleteEmployeePayrollData(42);
+        mvc.perform(delete(ROOT + "/delete/42"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Employee not found with ID 42"));
     }
 }

@@ -3,7 +3,7 @@
  */
 package com.bridgelabz.employeepayrollapp.controller;
 
-import com.bridgelabz.employeepayrollapp.controller.EmployeePayrollController;
+import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollExceptionHandler;
 import com.bridgelabz.employeepayrollapp.service.EmployeePayrollService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -16,7 +16,9 @@ class EmployeePayrollControllerTest {
     private static final String ROOT = "/employeepayrollservice";
     private static final String REQUEST = "{\"name\":\"Mira\",\"salary\":41000}";
     private final MockMvc mvc =
-            MockMvcBuilders.standaloneSetup(new EmployeePayrollController(new EmployeePayrollService())).build();
+            MockMvcBuilders.standaloneSetup(new EmployeePayrollController(new EmployeePayrollService()))
+                    .setControllerAdvice(new EmployeePayrollExceptionHandler())
+                    .build();
 
     private org.springframework.test.web.servlet.ResultActions createRecord() throws Exception {
         // Exercise create record and check the expected outcome.
