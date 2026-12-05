@@ -48,9 +48,13 @@ class EmployeePayrollAppApplicationTest {
     }
 
     private Properties properties() throws IOException {
+        return properties("/application.properties");
+    }
+
+    private Properties properties(String path) throws IOException {
         // Load the packaged defaults independently of the running test profile.
         var properties = new Properties();
-        try (var input = getClass().getResourceAsStream("/application.properties")) {
+        try (var input = getClass().getResourceAsStream(path)) {
             properties.load(input);
         }
         return properties;
@@ -239,5 +243,36 @@ class EmployeePayrollAppApplicationTest {
         var defaults = properties();
         assertEquals("INFO", defaults.getProperty("logging.level.root"));
         assertTrue(defaults.getProperty("logging.pattern.console").contains("%msg"));
+    }
+
+    @Test
+    void defaultsToDevelopmentWhenNoProfileIsSelected() throws IOException {
+        // Use an overridable default so the test and deployed profiles can run independently.
+        assertEquals("dev", properties().getProperty("spring.profiles.default"));
+    }
+
+    @Test
+    void enablesDebugLoggingOnlyForPayrollInDevelopment() throws IOException {
+        // Keep framework logging at the shared level while surfacing payroll diagnostics.
+        var development = properties("/application-dev.properties");
+        assertEquals("DEBUG", development.getProperty("logging.level.com.bridgelabz.employeepayrollapp"));
+        assertNull(development.getProperty("logging.level.root"));
+    }
+
+    @Test
+    void configuresConsoleLoggingForStaging() throws IOException {
+        // Staging uses the shared console format without a local log file.
+        var staging = properties("/application-staging.properties");
+        assertEquals("INFO", staging.getProperty("logging.level.root"));
+        assertNull(staging.getProperty("logging.file.name"));
+    }
+
+    @Test
+    void configuresAnOverridableLogFileForProduction() throws IOException {
+        // Production can supply a deployment-specific filename and retains a default.
+        var production = properties("/application-prod.properties");
+        assertEquals("INFO", production.getProperty("logging.level.root"));
+        assertEquals("${PAYROLL_LOG_FILE:logs/employee-payroll.log}", production.getProperty("logging.file.name"));
+        assertTrue(production.getProperty("logging.pattern.file").contains("%msg"));
     }
 }
