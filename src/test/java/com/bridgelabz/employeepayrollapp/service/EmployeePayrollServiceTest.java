@@ -4,6 +4,7 @@
 package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
+import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollException;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,10 +47,10 @@ class EmployeePayrollServiceTest {
     }
 
     @Test
-    void usesNotFoundForAnUnknownId() throws Exception {
-        // Check that the code uses not found for an unknown ID.
-        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.getEmployeePayrollDataById(999));
-        assertEquals(404, error.getStatusCode().value());
+    void reportsTheUnknownEmployeeId() throws Exception {
+        // The service reports which requested ID could not be found.
+        var error = assertThrows(EmployeePayrollException.class, () -> service.getEmployeePayrollDataById(999));
+        assertEquals(999, error.getEmployeeId());
     }
 
     @Test

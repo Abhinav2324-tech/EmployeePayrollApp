@@ -1,19 +1,18 @@
+/*
+ * Implements payroll CRUD and reports employee IDs absent from the in-memory store.
+ */
 package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 import com.bridgelabz.employeepayrollapp.model.EmployeePayrollData;
-import org.springframework.http.HttpStatus;
+import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Stores employee payroll records in memory while the application runs.
- */
 @Service
-public  class EmployeePayrollService implements IEmployeePayrollService {
+public class EmployeePayrollService implements IEmployeePayrollService {
 
     private final List<EmployeePayrollData> employees = new ArrayList<>();
     private int nextEmployeeId = 1;
@@ -62,7 +61,7 @@ public  class EmployeePayrollService implements IEmployeePayrollService {
             }
         }
 
-        throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Employee not found with ID " + empId);
+        // Use the same missing-employee error for lookup, update, and delete.
+        throw new EmployeePayrollException(empId);
     }
 }

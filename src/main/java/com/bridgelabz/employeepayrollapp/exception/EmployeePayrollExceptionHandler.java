@@ -1,5 +1,5 @@
 /*
- * Converts payroll validation failures into readable responses for API clients.
+ * Converts payroll validation failures and missing employees into readable API responses.
  */
 package com.bridgelabz.employeepayrollapp.exception;
 
@@ -7,6 +7,7 @@ import com.bridgelabz.employeepayrollapp.controller.EmployeePayrollController;
 import com.bridgelabz.employeepayrollapp.dto.ResponseDTO;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -27,5 +28,12 @@ public class EmployeePayrollExceptionHandler {
             }
         }
         return ResponseEntity.badRequest().body(new ResponseDTO("Payroll request validation failed", errors));
+    }
+
+    @ExceptionHandler(EmployeePayrollException.class)
+    public ResponseEntity<ResponseDTO> handleEmployeeNotFound(EmployeePayrollException exception) {
+        // Report the missing ID without exposing implementation details.
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                new ResponseDTO(exception.getMessage(), Map.of("employeeId", exception.getEmployeeId())));
     }
 }
