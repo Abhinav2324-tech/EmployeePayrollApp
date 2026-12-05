@@ -1,21 +1,18 @@
 /*
- * Tests employee payroll behavior by checking that the service returns the
- * expected results for its supported operations.
+ * Checks the payroll service behavior provided by this feature branch.
  */
-package com.bridgelabz.employeepayrollapp;
-
-import static org.junit.jupiter.api.Assertions.*;
+package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
-import com.bridgelabz.employeepayrollapp.service.EmployeePayrollService;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-class EmployeePayrollServiceTests {
+class EmployeePayrollServiceTest {
 
     private final EmployeePayrollService service = new EmployeePayrollService();
 
     private EmployeePayrollDTO request(String name) {
-        // Exercise request and check the expected outcome.
+        // Create a payroll request with known input values.
         var request = new EmployeePayrollDTO();
         request.name = name;
         request.salary = 41000;

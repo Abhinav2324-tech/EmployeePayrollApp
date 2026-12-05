@@ -1,19 +1,16 @@
 /*
- * Tests employee payroll behavior by checking that records keep their
- * identity and copy the supplied field values.
+ * Checks the employee record ID, salary, name, and independence from the mutable request DTO.
  */
-package com.bridgelabz.employeepayrollapp;
-
-import static org.junit.jupiter.api.Assertions.*;
+package com.bridgelabz.employeepayrollapp.model;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
-import com.bridgelabz.employeepayrollapp.model.EmployeePayrollData;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-class EmployeePayrollRecordTests {
+class EmployeePayrollDataTest {
 
     private EmployeePayrollDTO request(String name) {
-        // Exercise request and check the expected outcome.
+        // Create a payroll request with known input values.
         var request = new EmployeePayrollDTO();
         request.name = name;
         request.salary = 41000;
