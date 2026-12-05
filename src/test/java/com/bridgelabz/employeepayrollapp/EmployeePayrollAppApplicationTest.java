@@ -284,4 +284,11 @@ class EmployeePayrollAppApplicationTest {
         assertEquals("${DB_USERNAME}", defaults.getProperty("spring.datasource.username"));
         assertEquals("${DB_PASSWORD}", defaults.getProperty("spring.datasource.password"));
     }
+
+    @Test
+    void validatesTheInstalledSchemaOutsideTests() throws IOException {
+        // Use the checked-in SQL schema for deployments and Hibernate's isolated schema for tests.
+        assertEquals("validate", properties().getProperty("spring.jpa.hibernate.ddl-auto"));
+        assertEquals("create-drop", environment.getProperty("spring.jpa.hibernate.ddl-auto"));
+    }
 }

@@ -5,11 +5,19 @@ package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 class IEmployeePayrollServiceTest {
 
-    private final IEmployeePayrollService service = new EmployeePayrollService();
+    @Autowired
+    private IEmployeePayrollService service;
 
     private static EmployeePayrollDTO payroll(String name, long salary) {
         // Build requests through the same DTO accepted by the service contract.
