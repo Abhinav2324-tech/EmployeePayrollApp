@@ -1,10 +1,10 @@
+/*
+ * Represents the employee ID, name, and salary returned by the payroll service.
+ */
 package com.bridgelabz.employeepayrollapp.model;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 
-/**
- * Represents an employee's payroll data inside the application.
- */
 public class EmployeePayrollData {
     private int employeeId;
     private String name;
@@ -17,7 +17,8 @@ public class EmployeePayrollData {
     }
 
     public EmployeePayrollData(int employeeId, EmployeePayrollDTO employee) {
-        this(employeeId, employee.name, employee.salary);
+        // Copy request values so changes to the DTO do not change the employee.
+        this(employeeId, employee.getName(), employee.getSalary());
     }
 
     public int getEmployeeId() {

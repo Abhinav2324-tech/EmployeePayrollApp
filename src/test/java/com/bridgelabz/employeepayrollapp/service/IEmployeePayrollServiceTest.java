@@ -14,8 +14,8 @@ class IEmployeePayrollServiceTest {
     private static EmployeePayrollDTO payroll(String name, long salary) {
         // Build requests through the same DTO accepted by the service contract.
         var request = new EmployeePayrollDTO();
-        request.name = name;
-        request.salary = salary;
+        request.setName(name);
+        request.setSalary(salary);
         return request;
     }
 
