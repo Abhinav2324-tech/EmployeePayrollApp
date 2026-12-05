@@ -14,8 +14,8 @@ class EmployeePayrollServiceTest {
     private EmployeePayrollDTO request(String name) {
         // Create a payroll request with known input values.
         var request = new EmployeePayrollDTO();
-        request.name = name;
-        request.salary = 41000;
+        request.setName(name);
+        request.setSalary(41000);
         return request;
     }
 

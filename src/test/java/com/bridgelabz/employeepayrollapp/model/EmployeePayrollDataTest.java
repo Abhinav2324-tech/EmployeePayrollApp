@@ -12,8 +12,8 @@ class EmployeePayrollDataTest {
     private EmployeePayrollDTO request(String name) {
         // Create a payroll request with known input values.
         var request = new EmployeePayrollDTO();
-        request.name = name;
-        request.salary = 41000;
+        request.setName(name);
+        request.setSalary(41000);
         return request;
     }
 
@@ -34,7 +34,7 @@ class EmployeePayrollDataTest {
         // Exercise snapshots values from a mutable request and check the expected outcome.
         var request = request("Mira");
         var record = new EmployeePayrollData(12, request);
-        request.name = "Renamed";
+        request.setName("Renamed");
         assertEquals("Mira", record.getName());
     }
 

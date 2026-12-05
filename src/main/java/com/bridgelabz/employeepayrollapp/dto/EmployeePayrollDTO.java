@@ -1,11 +1,17 @@
+/*
+ * Defines the JSON request fields for creating or updating an employee.
+ */
 package com.bridgelabz.employeepayrollapp.dto;
 
-/**
- * Holds the name and salary received in a create or update request.
- */
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class EmployeePayrollDTO {
-    public String name;
-    public long salary;
+    // The accessors preserve the name and salary properties used by JSON clients.
+    private String name;
+    private long salary;
 
     @Override
     public String toString() {

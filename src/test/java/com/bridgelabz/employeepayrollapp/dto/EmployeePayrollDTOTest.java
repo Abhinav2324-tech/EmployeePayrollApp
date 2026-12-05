@@ -17,7 +17,7 @@ class EmployeePayrollDTOTest {
         var request = mapper.readValue("""
                 {"name":"Mira","salary":41000}
                 """, EmployeePayrollDTO.class);
-        assertEquals("Mira", request.name);
+        assertEquals("Mira", request.getName());
     }
 
     @Test
@@ -26,23 +26,23 @@ class EmployeePayrollDTOTest {
         var request = mapper.readValue("""
                 {"name":"Mira","salary":3000000000}
                 """, EmployeePayrollDTO.class);
-        assertEquals(3_000_000_000L, request.salary);
+        assertEquals(3_000_000_000L, request.getSalary());
     }
 
     @Test
     void leavesAbsentFieldsAtTheirDefaults() {
         // Deserialize an empty request to document the DTO defaults.
         var request = mapper.readValue("{}", EmployeePayrollDTO.class);
-        assertNull(request.name);
-        assertEquals(0L, request.salary);
+        assertNull(request.getName());
+        assertEquals(0L, request.getSalary());
     }
 
     @Test
     void writesNameAndSalaryAsSeparateJsonFields() {
-        // Serialize the DTO and verify both public request fields.
+        // Serialize the DTO and verify both request properties exposed by Lombok accessors.
         var request = new EmployeePayrollDTO();
-        request.name = "Mira";
-        request.salary = 41000L;
+        request.setName("Mira");
+        request.setSalary(41000L);
         var json = mapper.readTree(mapper.writeValueAsString(request));
         assertEquals("Mira", json.get("name").asText());
         assertEquals(41000L, json.get("salary").asLong());
@@ -52,8 +52,8 @@ class EmployeePayrollDTOTest {
     void formatsTheFieldsInTheLegacyTextResponse() {
         // Check the text consumed by the original payroll controller.
         var request = new EmployeePayrollDTO();
-        request.name = "Mira";
-        request.salary = 41000L;
+        request.setName("Mira");
+        request.setSalary(41000L);
         assertEquals("name=Mira, salary=41000", request.toString());
     }
 }
