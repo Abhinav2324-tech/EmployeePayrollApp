@@ -90,4 +90,43 @@ class EmployeePayrollControllerTest {
         // Check that the code rejects get on the create route.
         mvc.perform(get(ROOT + "/create")).andExpect(status().isMethodNotAllowed());
     }
+
+    @Test
+    void rejectsCreationWithoutAName() throws Exception {
+        // A missing name must fail before a record is inserted.
+        mvc.perform(post(ROOT + "/create").contentType("application/json").content("{\"salary\":41000}"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get(ROOT)).andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    void rejectsCreationWithAWhitespaceOnlyName() throws Exception {
+        // Whitespace alone does not satisfy the required name field.
+        mvc.perform(post(ROOT + "/create").contentType("application/json").content(REQUEST.replace("Mira", "   ")))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsCreationWithFewerThanThreeLetters() throws Exception {
+        // The two-letter name in the use-case example is invalid.
+        mvc.perform(post(ROOT + "/create").contentType("application/json").content(REQUEST.replace("Mira", "Ma")))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsInvalidUpdateWithoutChangingTheStoredRecord() throws Exception {
+        // An invalid name cannot overwrite a valid employee record.
+        createRecord();
+        mvc.perform(put(ROOT + "/update/1").contentType("application/json").content(REQUEST.replace("Mira", "M1ra")))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get(ROOT + "/get/1")).andExpect(jsonPath("$.data.name").value("Mira"));
+    }
+
+    @Test
+    void acceptsNamesWithSeparatorsBetweenLetterGroups() throws Exception {
+        // A compound name may contain a hyphen, spaces, or apostrophes.
+        var name = "Anne-Marie O'Neil";
+        mvc.perform(post(ROOT + "/create").contentType("application/json").content(REQUEST.replace("Mira", name)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.name").value(name));
+    }
 }
