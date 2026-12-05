@@ -6,6 +6,7 @@ package com.bridgelabz.employeepayrollapp.controller;
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 import com.bridgelabz.employeepayrollapp.dto.ResponseDTO;
 import com.bridgelabz.employeepayrollapp.service.IEmployeePayrollService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -40,9 +41,10 @@ public class EmployeePayrollController {
                 employeePayrollService.getEmployeePayrollDataById(empId)));
     }
 
+    // Validate create and update bodies before passing them to the payroll service.
     @PostMapping("/create")
     public ResponseEntity<ResponseDTO> addEmployeePayrollData(
-            @RequestBody EmployeePayrollDTO request) {
+            @Valid @RequestBody EmployeePayrollDTO request) {
         log.debug("Create an employee payroll record");
         return ResponseEntity.ok(new ResponseDTO(
                 "Created Employee Payroll Data",
@@ -52,7 +54,7 @@ public class EmployeePayrollController {
     @PutMapping("/update/{empId}")
     public ResponseEntity<ResponseDTO> updateEmployeePayrollData(
             @PathVariable("empId") int empId,
-            @RequestBody EmployeePayrollDTO request) {
+            @Valid @RequestBody EmployeePayrollDTO request) {
         log.debug("Update an employee payroll record");
         return ResponseEntity.ok(new ResponseDTO(
                 "Updated Employee Payroll Data",
