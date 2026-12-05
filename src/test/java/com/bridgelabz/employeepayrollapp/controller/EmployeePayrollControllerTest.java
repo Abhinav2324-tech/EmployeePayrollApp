@@ -1,24 +1,44 @@
 /*
- * Checks payroll HTTP routes, the responses for this use case, and invalid request handling.
+ * Checks payroll HTTP routes, persisted records, and invalid request handling.
  */
 package com.bridgelabz.employeepayrollapp.controller;
 
-import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollExceptionHandler;
-import com.bridgelabz.employeepayrollapp.service.EmployeePayrollService;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 class EmployeePayrollControllerTest {
 
     private static final String ROOT = "/employeepayrollservice";
     private static final String REQUEST = "{\"name\":\"Mira\",\"salary\":41000}";
-    private final MockMvc mvc =
-            MockMvcBuilders.standaloneSetup(new EmployeePayrollController(new EmployeePayrollService()))
-                    .setControllerAdvice(new EmployeePayrollExceptionHandler())
-                    .build();
+    @Autowired
+    private WebApplicationContext context;
+
+    private MockMvc mvc;
+
+    @BeforeEach
+    void configureMvc() {
+        // Exercise the application controller, exception handler, service, and H2 repository together.
+        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    private int createdId() throws Exception {
+        // Use the ID returned by the database instead of assuming every test starts at one.
+        return JsonPath.read(createRecord().andReturn().getResponse().getContentAsString(), "$.data.employeeId");
+    }
 
     private org.springframework.test.web.servlet.ResultActions createRecord() throws Exception {
         // Exercise create record and check the expected outcome.
@@ -35,30 +55,30 @@ class EmployeePayrollControllerTest {
     @Test
     void returnsCreatedFieldsAndAssignedId() throws Exception {
         // Check that the code returns created fields and assigned ID.
-        createRecord().andExpect(jsonPath("$.data.employeeId").value(1)).andExpect(jsonPath("$.data.name").value("Mira"));
+        createRecord().andExpect(jsonPath("$.data.employeeId").value(greaterThan(0))).andExpect(jsonPath("$.data.name").value("Mira"));
     }
 
     @Test
     void readsARecordCreatedInTheSameService() throws Exception {
         // Exercise reads a record created in the same service and check the expected outcome.
-        createRecord();
-        mvc.perform(get(ROOT + "/get/1")).andExpect(status().isOk()).andExpect(jsonPath("$.data.employeeId").value(1));
+        int employeeId = createdId();
+        mvc.perform(get(ROOT + "/get/" + employeeId)).andExpect(status().isOk()).andExpect(jsonPath("$.data.employeeId").value(employeeId));
     }
 
     @Test
     void updatesTheRequestedId() throws Exception {
         // Check that the code updates the requested ID.
-        createRecord();
-        mvc.perform(put(ROOT + "/update/1").contentType("application/json").content(REQUEST.replace("Mira", "Sana")))
+        int employeeId = createdId();
+        mvc.perform(put(ROOT + "/update/" + employeeId).contentType("application/json").content(REQUEST.replace("Mira", "Sana")))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.name").value("Sana"));
     }
 
     @Test
     void deletesARecordAndReturnsNotFoundOnLookup() throws Exception {
         // Check that the code deletes a record and returns not found on lookup.
-        createRecord();
-        mvc.perform(delete(ROOT + "/delete/1")).andExpect(status().isOk());
-        mvc.perform(get(ROOT + "/get/1")).andExpect(status().isNotFound());
+        int employeeId = createdId();
+        mvc.perform(delete(ROOT + "/delete/" + employeeId)).andExpect(status().isOk());
+        mvc.perform(get(ROOT + "/get/" + employeeId)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -118,10 +138,10 @@ class EmployeePayrollControllerTest {
     @Test
     void rejectsInvalidUpdateWithoutChangingTheStoredRecord() throws Exception {
         // An invalid name cannot overwrite a valid employee record.
-        createRecord();
-        mvc.perform(put(ROOT + "/update/1").contentType("application/json").content(REQUEST.replace("Mira", "M1ra")))
+        int employeeId = createdId();
+        mvc.perform(put(ROOT + "/update/" + employeeId).contentType("application/json").content(REQUEST.replace("Mira", "M1ra")))
             .andExpect(status().isBadRequest());
-        mvc.perform(get(ROOT + "/get/1")).andExpect(jsonPath("$.data.name").value("Mira"));
+        mvc.perform(get(ROOT + "/get/" + employeeId)).andExpect(jsonPath("$.data.name").value("Mira"));
     }
 
     @Test

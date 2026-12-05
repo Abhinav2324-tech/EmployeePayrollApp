@@ -1,67 +1,66 @@
 /*
- * Implements payroll CRUD and reports employee IDs absent from the in-memory store.
+ * Implements payroll CRUD over the employee repository and defines transaction boundaries.
  */
 package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
-import com.bridgelabz.employeepayrollapp.model.EmployeePayrollData;
 import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollException;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
+import com.bridgelabz.employeepayrollapp.model.EmployeePayrollData;
+import com.bridgelabz.employeepayrollapp.repository.EmployeePayrollRepository;
 import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class EmployeePayrollService implements IEmployeePayrollService {
+    private final EmployeePayrollRepository repository;
 
-    private final List<EmployeePayrollData> employees = new ArrayList<>();
-    private int nextEmployeeId = 1;
-
-    @Override
-    public synchronized List<EmployeePayrollData> getEmployeePayrollData() {
-        return List.copyOf(employees);
+    public EmployeePayrollService(EmployeePayrollRepository repository) {
+        this.repository = repository;
     }
 
     @Override
-    public synchronized EmployeePayrollData getEmployeePayrollDataById(int empId) {
-        return employees.get(findEmployeeIndex(empId));
+    public List<EmployeePayrollData> getEmployeePayrollData() {
+        // Return an immutable snapshot in ID order, matching the original creation order.
+        return List.copyOf(repository.findAll(Sort.by("employeeId")));
     }
 
     @Override
-    public synchronized EmployeePayrollData createEmployeePayrollData(
-            EmployeePayrollDTO request) {
-        EmployeePayrollData employee = new EmployeePayrollData(nextEmployeeId++, request);
-        employees.add(employee);
+    public EmployeePayrollData getEmployeePayrollDataById(int empId) {
+        return repository.findById(empId).orElseThrow(() -> new EmployeePayrollException(empId));
+    }
+
+    @Override
+    @Transactional
+    public EmployeePayrollData createEmployeePayrollData(EmployeePayrollDTO request) {
+        return repository.save(new EmployeePayrollData(request));
+    }
+
+    @Override
+    @Transactional
+    public EmployeePayrollData updateEmployeePayrollData(int empId, EmployeePayrollDTO request) {
+        // Hibernate writes the changed fields of the managed employee when the transaction commits.
+        EmployeePayrollData employee = findForWrite(empId);
+        employee.updatePayroll(request);
         return employee;
     }
 
     @Override
-    public synchronized EmployeePayrollData updateEmployeePayrollData(
-            int empId, EmployeePayrollDTO request) {
-        int index = findEmployeeIndex(empId);
-        EmployeePayrollData updatedEmployee = new EmployeePayrollData(empId, request);
-        employees.set(index, updatedEmployee);
-        return updatedEmployee;
-    }
-
-    @Override
-    public synchronized void deleteEmployeePayrollData(int empId) {
-        employees.remove(findEmployeeIndex(empId));
+    @Transactional
+    public void deleteEmployeePayrollData(int empId) {
+        repository.delete(findForWrite(empId));
     }
 
     @Override
     public Object updateEmployeePayrollData(EmployeePayrollDTO request) {
+        // Keep the legacy no-ID overload side-effect free.
         return null;
     }
 
-    private int findEmployeeIndex(int empId) {
-        for (int i = 0; i < employees.size(); i++) {
-            if (employees.get(i).getEmployeeId() == empId) {
-                return i;
-            }
-        }
-
-        // Use the same missing-employee error for lookup, update, and delete.
-        throw new EmployeePayrollException(empId);
+    private EmployeePayrollData findForWrite(int empId) {
+        // Find and lock the employee inside the mutation transaction.
+        return repository.findByIdForUpdate(empId).orElseThrow(() -> new EmployeePayrollException(empId));
     }
 }

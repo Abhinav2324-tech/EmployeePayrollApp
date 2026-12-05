@@ -1,16 +1,24 @@
 /*
- * Checks the payroll service behavior provided by this feature branch.
+ * Checks database-backed service behavior, assigned IDs, and missing employee handling.
  */
 package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
 import com.bridgelabz.employeepayrollapp.exception.EmployeePayrollException;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 class EmployeePayrollServiceTest {
 
-    private final EmployeePayrollService service = new EmployeePayrollService();
+    @Autowired
+    private EmployeePayrollService service;
 
     private EmployeePayrollDTO request(String name) {
         // Create a payroll request with known input values.
@@ -60,5 +68,31 @@ class EmployeePayrollServiceTest {
         service.createEmployeePayrollData(request("Mira"));
         assertTrue(snapshot.isEmpty());
         assertEquals(1, service.getEmployeePayrollData().size());
+    }
+
+    @Test
+    void listsRecordsInAscendingIdOrder() {
+        // Return records in their original creation order even when names sort differently.
+        var first = service.createEmployeePayrollData(request("Ravi"));
+        var second = service.createEmployeePayrollData(request("Mira"));
+        assertEquals(java.util.List.of(first, second), service.getEmployeePayrollData());
+    }
+
+    @Test
+    void rejectsAnUpdateForAnUnknownEmployee() {
+        // A missing update target must never create a new database row.
+        var error = assertThrows(EmployeePayrollException.class,
+                () -> service.updateEmployeePayrollData(999, request("Mira")));
+        assertEquals(999, error.getEmployeeId());
+        assertTrue(service.getEmployeePayrollData().isEmpty());
+    }
+
+    @Test
+    void rejectsDeletionOfAnUnknownEmployee() {
+        // A missing delete target must never affect another employee's row.
+        var existing = service.createEmployeePayrollData(request("Mira"));
+        var error = assertThrows(EmployeePayrollException.class, () -> service.deleteEmployeePayrollData(999));
+        assertEquals(999, error.getEmployeeId());
+        assertEquals(java.util.List.of(existing), service.getEmployeePayrollData());
     }
 }
