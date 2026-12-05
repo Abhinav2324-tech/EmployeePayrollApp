@@ -275,4 +275,13 @@ class EmployeePayrollAppApplicationTest {
         assertEquals("${PAYROLL_LOG_FILE:logs/employee-payroll.log}", production.getProperty("logging.file.name"));
         assertTrue(production.getProperty("logging.pattern.file").contains("%msg"));
     }
+
+    @Test
+    void readsAllMysqlConnectionSettingsFromTheEnvironment() throws IOException {
+        // Require external settings for the URL, username, and password in every runtime profile.
+        var defaults = properties();
+        assertEquals("${DB_URL}", defaults.getProperty("spring.datasource.url"));
+        assertEquals("${DB_USERNAME}", defaults.getProperty("spring.datasource.username"));
+        assertEquals("${DB_PASSWORD}", defaults.getProperty("spring.datasource.password"));
+    }
 }
