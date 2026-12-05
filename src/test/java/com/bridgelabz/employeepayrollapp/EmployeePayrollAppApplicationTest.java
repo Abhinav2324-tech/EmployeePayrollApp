@@ -1,5 +1,5 @@
 /*
- * Checks startup, packaged defaults, MVC wiring, error responses, and the H2 test database.
+ * Checks startup, packaged settings, logging, MVC wiring, and the H2 test database.
  */
 package com.bridgelabz.employeepayrollapp;
 
@@ -231,5 +231,13 @@ class EmployeePayrollAppApplicationTest {
         try (var replacement = source.getConnection()) {
             assertTrue(replacement.isValid(1));
         }
+    }
+
+    @Test
+    void setsTheDefaultLoggingLevelAndConsolePattern() throws IOException {
+        // Check the packaged defaults include a level and a pattern that prints the message.
+        var defaults = properties();
+        assertEquals("INFO", defaults.getProperty("logging.level.root"));
+        assertTrue(defaults.getProperty("logging.pattern.console").contains("%msg"));
     }
 }
