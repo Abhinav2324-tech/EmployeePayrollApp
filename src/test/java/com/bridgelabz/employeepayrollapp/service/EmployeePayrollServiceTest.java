@@ -1,20 +1,18 @@
 /*
- * Verify how the in-memory payroll service creates, updates, reads, and
- * deletes employee records.
+ * Checks the payroll service behavior provided by this feature branch.
  */
-package com.bridgelabz.employeepayrollapp;
-
-import static org.junit.jupiter.api.Assertions.*;
+package com.bridgelabz.employeepayrollapp.service;
 
 import com.bridgelabz.employeepayrollapp.dto.EmployeePayrollDTO;
-import com.bridgelabz.employeepayrollapp.service.EmployeePayrollService;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-class EmployeePayrollServiceTests {
+class EmployeePayrollServiceTest {
 
     private final EmployeePayrollService service = new EmployeePayrollService();
 
     private EmployeePayrollDTO request(String name) {
+        // Create a payroll request with known input values.
         var request = new EmployeePayrollDTO();
         request.name = name;
         request.salary = 41000;
@@ -23,7 +21,7 @@ class EmployeePayrollServiceTests {
 
     @Test
     void generatesDistinctIds() throws Exception {
-        // Create two records to check that the service assigns different IDs.
+        // Exercise generates distinct IDs and check the expected outcome.
         var first = service.createEmployeePayrollData(request("Mira"));
         var second = service.createEmployeePayrollData(request("Ravi"));
         assertNotEquals(first.getEmployeeId(), second.getEmployeeId());
@@ -31,7 +29,7 @@ class EmployeePayrollServiceTests {
 
     @Test
     void preservesAnIdWhenUpdating() throws Exception {
-        // Update the name and verify that the original ID still identifies the record.
+        // Check that the code preserves an ID when updating.
         var original = service.createEmployeePayrollData(request("Mira"));
         var edited = service.updateEmployeePayrollData(original.getEmployeeId(), request("Nila"));
         assertEquals(original.getEmployeeId(), edited.getEmployeeId());
@@ -40,7 +38,7 @@ class EmployeePayrollServiceTests {
 
     @Test
     void removesTheRequestedEntryOnly() throws Exception {
-        // Delete one of two records and confirm the other stays in the service.
+        // Exercise removes the requested entry only and check the expected outcome.
         var first = service.createEmployeePayrollData(request("Mira"));
         var second = service.createEmployeePayrollData(request("Ravi"));
         service.deleteEmployeePayrollData(first.getEmployeeId());
@@ -49,14 +47,14 @@ class EmployeePayrollServiceTests {
 
     @Test
     void usesNotFoundForAnUnknownId() throws Exception {
-        // Request an unused ID to check the service reports a missing record.
+        // Check that the code uses not found for an unknown ID.
         var error = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.getEmployeePayrollDataById(999));
         assertEquals(404, error.getStatusCode().value());
     }
 
     @Test
     void returnsASnapshotOfTheRecords() throws Exception {
-        // Capture the list before inserting a record and check that the snapshot stays empty.
+        // Check that the code returns a snapshot of the records.
         var snapshot = service.getEmployeePayrollData();
         service.createEmployeePayrollData(request("Mira"));
         assertTrue(snapshot.isEmpty());
